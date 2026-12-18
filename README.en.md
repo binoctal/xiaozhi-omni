@@ -113,6 +113,16 @@ compatible service and nothing else changes.
 - Douyin (TikTok CN) as a second habitat — the platform layer is app-agnostic by design.
 - Bilibili interactions beyond video watching.
 
+## Contact
+
+- Email: <binoctal@gmail.com>
+- X: [@TheMasonSuper](https://x.com/TheMasonSuper)
+- Bugs & feature requests: [GitHub Issues](https://github.com/binoctal/xiaozhi-omni/issues)
+- WeChat: scan to add me as a friend
+- Feishu (Lark): scan to add me as a contact
+
+<img src="assets/wechat-qr.png" alt="WeChat QR code" width="330"> <img src="assets/feishu-qr.png" alt="Feishu contact QR code" width="330">
+
 ## License
 
 Apache-2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE). 简体中文版见

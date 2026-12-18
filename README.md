@@ -100,6 +100,16 @@ Gemini 图像档、Qwen、MiniMax……）：
 - 抖音作为第二栖息地——平台层天生与应用无关。
 - bilibili 交互超出看视频的部分。
 
+## 联系
+
+- 邮箱：<binoctal@gmail.com>
+- X：[@TheMasonSuper](https://x.com/TheMasonSuper)
+- Bug 与功能请求：[GitHub Issues](https://github.com/binoctal/xiaozhi-omni/issues)
+- 微信：扫码加好友
+- 飞书：扫码添加联系人
+
+<img src="assets/wechat-qr.png" alt="微信二维码" width="330"> <img src="assets/feishu-qr.png" alt="飞书联系人二维码" width="330">
+
 ## 许可
 
 Apache-2.0——见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。English version: [README.en.md](README.en.md).
