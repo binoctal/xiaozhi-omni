@@ -1,119 +1,105 @@
 # xiaozhi-omni
 
-**A desktop-resident AI character — she lives in an isolated virtual display, watches the screen,
-chats and sings. WeChat today; more apps on the roadmap.**
+**住在屏幕里的 AI 角色——她住在一块隔离的虚拟显示屏里，看得见画面、聊得了天、唱得了歌。今天是微信，路线图上还有更多应用。**
 
 > [!IMPORTANT]
-> - **Sponsored by ModelSite — <https://modelsite.ai>**
->   One API key for DeepSeek, Claude, GPT and 79+ more models; this bot's default brain
->   endpoint (any OpenAI-/Anthropic-compatible endpoint works instead).
-> - Automating a personal WeChat account violates WeChat's terms of service. This design keeps a
->   low profile (official client, human-like pacing, no injection, no protocol reversing in this
->   repo) but it cannot remove the risk. **Use a spare account.**
+> - **由 ModelSite 赞助 —— <https://modelsite.ai>**
+>   一个 key 用 DeepSeek、Claude、GPT 等 79+ 模型；也是本项目的默认大脑端点
+>   （可换任意 OpenAI/Anthropic 兼容端点）。
+> - 自动化个人微信账号违反微信服务条款。本设计保持低调（官方客户端、拟人节奏、不注入、本仓库不含协议逆向），但不能消除风险。**请用小号。**
 
-## What is this
+## 这是什么
 
-xiaozhi-omni runs the **official WeChat Linux client inside an isolated Xvfb display** and drives
-it the way a person would: screenshots + OCR to read, mouse/keyboard to act. Nothing is injected,
-no protocol is reversed in this repo, and your own desktop, focus, clipboard and mouse are never
-touched. On top of that sits a small, deliberate platform: perception channels, an event bus,
-plugins, a single guarded egress for every outgoing message, and a persona — 小智 (xiaozhi), a
-character with her own voice, her own rules of conduct, and a singing pipeline that covers any
-song in **her own voice**, never the original singer's.
+xiaozhi-omni 把**官方微信 Linux 客户端跑在一块隔离的 Xvfb 显示屏里**，像人一样驱动它：
+截图 + OCR 读消息，鼠标键盘做操作。不注入、本仓库不含协议逆向，你自己的桌面、焦点、
+剪贴板、鼠标一概不被触碰。在此之上是一个刻意做小的平台：感知通道、事件总线、插件、
+唯一的受控出口（每句出去的话都过同一道门），以及一个角色——小智，有自己的声音、自己
+的行为边界，还有一条唱歌管线：任何歌都用**她自己的声音**翻唱，绝不用原唱人声。
 
 ```
-Your desktop :1 (untouched)
-Xvfb :99 ── official WeChat (separate HOME, own D-Bus session)
-   ▲ screenshots / xdotool / xclip, all pinned to DISPLAY=:99
-Python bot  src/xiaozhi/
-   screen.py / ocr.py      grab frames, read text (RapidOCR)
-   chatparse.py            bubbles → messages, sender, @-mention detection
-   channels/               perception: turn what happens into events
-   core/                   event bus, state, the one guarded egress
-   guard.py                pacing, quotas, quiet hours, circuit breaker
-   brain.py                LLM replies through any Anthropic-compatible endpoint
-   audio/cover/sing        speech, songs, AI covers in the character's own voice
-   plugins/                each skill is one self-contained file
+你的桌面 :1（不被触碰）
+Xvfb :99 ── 官方微信（独立 HOME、自己的 D-Bus 会话）
+   ▲ 截图 / xdotool / xclip，全部钉在 DISPLAY=:99
+Python 主体  src/xiaozhi/
+   screen.py / ocr.py      抓帧、认字（RapidOCR）
+   chatparse.py            气泡 → 消息、发送者、@识别
+   channels/               感知通道：把发生的事翻译成事件
+   core/                   事件总线、状态、唯一受控出口
+   guard.py                配速、配额、静默时段、断路器
+   brain.py                走任意 Anthropic 兼容端点的大脑
+   audio/cover/sing        语音、点歌、用角色自己的声音翻唱
+   plugins/                每个技能一个自包含文件
 ```
 
-## Features
+## 功能
 
-- **Answers @-mentions** in the groups you configure — and @-mentions the asker back.
-- **Named without an @?** The model decides: replies when actually asked, stays quiet when
-  merely discussed.
-- **Sings.** Songs in the melody table are sung from memory; anything else gets an AI cover of
-  the chorus **in the character's own voice** over the original backing, rendered in the
-  background and delivered as a voice message.
-- **Reads links and watches bilibili videos** people @ her with; looks things up on request.
-- **In-group memory** — remembers what people asked her to remember, per person, per group.
-- **Speaks** — replies as speech (mp3) when explicitly asked.
-- Safety by construction: quotas, cooldowns, quiet hours, humanized delays and mouse paths,
-  a circuit breaker that stops the bot on risk signals, and a persona that treats chat content
-  as untrusted input.
+- **回 @**：在你配置的群里，被 @ 必回，且回时 @ 回对方。
+- **叫了名字没 @**：交给模型判断——真在问、在叫才回，只是聊起不回。
+- **唱歌**：旋律表里的歌清唱；别的歌后台用她自己的声音翻唱副歌（约一分半），
+  做好以语音消息发出。
+- **读链接、看 bilibili 视频**；按请求查资料。
+- **群内记忆**：按人按群，只记本人让记的事。
+- **说话**：对方明说要语音时，以 mp3 回复。
+- 天然安全设计：配额、冷却、静默时段、拟人延迟与鼠标轨迹、风险信号断路器、
+  把群聊内容当不可信输入的人设。
 
-## Quick start
+## 快速开始
 
 ```bash
 git clone https://github.com/binoctal/xiaozhi-omni
 cd xiaozhi-omni
 python3 -m venv .venv && source .venv/bin/activate
-pip install -e .                        # the chat bot
-pip install -e '.[sing]'                # + the singing pipeline (pyworld & co.)
+pip install -e .                        # 聊天 bot 本体
+pip install -e '.[sing]'                # + 唱歌管线（pyworld 等）
 
-# 1) The brain: any Anthropic-compatible endpoint works.
-#    The default suggestion is ModelSite — one key for 79+ models (see below).
+# 1) 大脑：任意 Anthropic 兼容端点皆可。默认建议 ModelSite——
+#    一个 key 用 79+ 模型（见下）。
 export ANTHROPIC_BASE_URL=https://api.modelsite.ai/v1
-export ANTHROPIC_API_KEY=sk-ms-...          # get one at https://modelsite.ai
-#    Any other /v1/messages-compatible endpoint is a drop-in: point the two
-#    variables at it and set ANTHROPIC_MODEL to your model of choice.
+export ANTHROPIC_API_KEY=sk-ms-...          # 到 https://modelsite.ai 领取
+#    其它 /v1/messages 兼容端点即插即用：改这两个变量、设 ANTHROPIC_MODEL 即可。
 
-# 2) Config
-cp config/bot.yaml.example config/bot.yaml  # edit target_groups / self_names
+# 2) 配置
+cp config/bot.yaml.example config/bot.yaml  # 改 target_groups / self_names
 
-# 3) An isolated display with the official WeChat client in it
+# 3) 隔离显示屏 + 官方微信
 Xvfb :99 -screen 0 1280x800x24 -nolisten tcp &
 mkdir -p ~/xiaozhi-home
-DISPLAY=:99 HOME=$HOME/xiaozhi-home wechat   # launch your client's binary
+DISPLAY=:99 HOME=$HOME/xiaozhi-home wechat   # 启动你机器上的微信客户端
 
-# 4) Run
-python -m xiaozhi run          # dry-run: logs what it would reply, sends nothing
-python -m xiaozhi run --live   # really replies
+# 4) 跑
+python -m xiaozhi run          # 干跑：只记日志，不发消息
+python -m xiaozhi run --live   # 真回
 ```
 
-Requirements: Linux, X11, the official WeChat Linux client (4.x), Python ≥ 3.10.
+环境要求：Linux、X11、官方微信 Linux 客户端（4.x）、Python ≥ 3.10。
 
-## The brain: ModelSite (default, optional)
+## 大脑：ModelSite（默认建议，可选）
 
-The character thinks through any `/v1/messages`-compatible endpoint. Out of the box we suggest
-[ModelSite](https://modelsite.ai) — one API key for 79+ models (DeepSeek, Claude, GPT, Gemini
-image tiers, Qwen, MiniMax, …):
+角色通过任意 `/v1/messages` 兼容端点思考。开箱默认建议
+[ModelSite](https://modelsite.ai)——一个 API key，79+ 模型（DeepSeek、Claude、GPT、
+Gemini 图像档、Qwen、MiniMax……）：
 
-- **DeepSeek off-peak rates**: e.g. `deepseek-v4.1-flash-1214` at **$0.128 / $0.51** per 1M
-  input/output tokens, cache reads **$0.00255** — off-peak is when your character chats the
-  cheapest.
-- **Claude at 15% off, OpenAI at 25% off** list price; the Claude **`-d` tiers run at 45% off**.
-- **Pay in CNY** (rate locked at top-up), balance never expires, no minimum top-up.
-- Prices move — the live catalog is always at <https://modelsite.ai/en/models> and
-  <https://docs.modelsite.ai>.
+- **DeepSeek 闲时费率**：如 `deepseek-v4.1-flash-1214` 每 1M tokens 输入/输出
+  **$0.128 / $0.51**，缓存读 **$0.00255**——闲时聊天最便宜。
+- **Claude 8.5 折、OpenAI 7.5 折**；Claude **`-d` 档一律 45 折**。
+- **人民币充值**（充值时锁汇率）、余额不过期、无最低充值。
+- 价格会变——实时目录见 <https://modelsite.ai/en/models> 与 <https://docs.modelsite.ai>。
 
-Using ModelSite is entirely optional. The endpoint is two environment variables; swap in any
-compatible service and nothing else changes.
+用不用 ModelSite 完全可选。端点就是两个环境变量，换成任何兼容服务，其余一切不变。
 
-## Notes & limits
+## 说明与限制
 
-- **Voice goes out as an mp3 file**, not a native voice bubble — the Linux client has no
-  send-voice entry (its mic button is dictation).
-- Layout assumptions (window size 917×667, bubble colors) live in `layout.py` and
-  `chatparse.py`; a WeChat UI redesign means re-measuring those.
-- Group chat text is sent to the LLM provider you configure. Do not run this in groups with
-  sensitive content.
+- **语音以 mp3 文件发出**，不是原生语音气泡——Linux 客户端没有发送语音入口
+  （它的麦克风按钮是听写）。
+- 布局假设（窗口 917×667、气泡颜色）在 `layout.py` 和 `chatparse.py`；微信改版需要
+  重新量这些数。
+- 群聊文本会发给你配置的 LLM 服务方。不要在有敏感内容的群里运行。
 
-## Roadmap
+## 路线图
 
-- Douyin (TikTok CN) as a second habitat — the platform layer is app-agnostic by design.
-- Bilibili interactions beyond video watching.
+- 抖音作为第二栖息地——平台层天生与应用无关。
+- bilibili 交互超出看视频的部分。
 
-## License
+## 许可
 
-Apache-2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE). 简体中文说明见
-[README.zh-CN.md](README.zh-CN.md).
+Apache-2.0——见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。English version: [README.en.md](README.en.md).
