@@ -1,0 +1,34 @@
+[project]
+name = "xiaozhi-omni"
+version = "0.1.0"
+description = "A desktop-resident AI character: lives in an isolated virtual display, watches the screen, chats and sings — WeChat today, more apps on the roadmap"
+requires-python = ">=3.10"
+dependencies = [
+  "rapidocr-onnxruntime",
+  "opencv-python-headless",
+  "pillow",
+  "numpy",
+  "edge-tts",
+  "pyyaml",
+]
+
+[project.optional-dependencies]
+# the singing pipeline (python -m xiaozhi render/search) needs these;
+# the chat bot runs without them
+sing = [
+  "pyworld",
+  "setuptools<81",  # pyworld 0.3.5 imports pkg_resources, dropped in setuptools 81
+  "pypinyin",
+  "zhconv",
+  "soundfile",
+  "onnxruntime",
+  "faster-whisper",
+]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

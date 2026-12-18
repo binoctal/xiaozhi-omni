@@ -1,0 +1,15 @@
+# the machine's own state — never shipped
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# per-install config and runtime state (copy from the .example)
+config/bot.yaml
+*.dbkey
+state.json
+BREAKER
+logs/
+out/
+melodies/*.json

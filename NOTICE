@@ -1,0 +1,10 @@
+xiaozhi-omni
+Copyright 2026 the xiaozhi-omni authors
+
+This product includes software developed for the xiaozhi-omni project
+(https://github.com/binoctal/xiaozhi-omni).
+
+This project is sponsored by ModelSite (https://modelsite.ai),
+which is also its default LLM endpoint:
+one API key for DeepSeek, Claude, GPT and more. Using ModelSite is entirely
+optional — any OpenAI- or Anthropic-compatible endpoint works.

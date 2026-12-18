@@ -1,0 +1,109 @@
+# Non-secret runtime settings. Copy to config/bot.yaml and edit.
+# Secrets (API keys) go in environment variables or your own .env — never here.
+display: ":99"
+# Room names must match exactly what the bot account sees (remark, nick or alias).
+target_groups: ["家人群", "朋友群"]
+# Nicknames the bot account answers to (matched fuzzily — OCR misreads characters).
+# The room nick the account currently uses is resolved and added automatically.
+self_names: ["xiaozhi", "小智"]
+poll_seconds: [2.5, 5.0]
+# Mentions younger than this are answered even if they arrived before the bot
+# started. 0 = never replay on restart.
+backlog_seconds: 0
+
+# Occasional chime-in when a room is genuinely hot (many messages from several
+# people in a short window). Never @s anyone, never asks questions; at most one
+# or two per week, globally and per room.
+chime_in:
+  enabled: true
+  days_between: 3.5
+  per_group_days: 7
+  hot_window_minutes: 10
+  hot_messages: 15
+  hot_speakers: 3
+  lookback_messages: 12
+
+# Messages that name the bot without @-ing it: let the model decide — reply
+# only when it is being asked or called, stay quiet when merely discussed.
+reply_when_named:
+  enabled: true
+  answer: true
+  answer_within_seconds: 600
+  names: ["小智", "晓智", "xiaozhi"]
+
+# The fixed one-liner sent when asked "who are you / what can you do".
+intro: "小智。会唱歌，想听哪首说歌名；平时也能聊；也能帮着查个资料、写段话。"
+
+# Small errands: look something up through the model endpoint's own web search,
+# or write one short piece.
+errands:
+  per_person: 2
+  window_seconds: 600
+  max_chars: 300
+
+reply:
+  max_chars: 60       # what the persona is asked for (short, plain, human)
+  hard_chars: 120     # what is actually cut off at
+  context_messages: 8
+  model: default      # default | strong
+
+# Pacing and quotas. These defaults are intentionally plain; tune for your own
+# account's comfort.
+limits:
+  min_gap_seconds: 15
+  per_minute: 3
+  per_hour: 40
+  per_day: 150
+  per_user_cooldown_seconds: 45
+  voice_cooldown_seconds: 120
+  song_cooldown_seconds: 600
+  named_cooldown_seconds: 180
+
+schedule:
+  quiet_hours: "01:00-08:00"    # bot stays silent
+  bedtime: "23:00-24:00"        # picks one random minute nightly to go offline
+
+delay:
+  base: [3.0, 8.0]              # random pre-send delay range, seconds
+  per_20_chars: 1.0             # plus typing time
+
+# Alerts (bot stopped, breaker tripped) go to the operator's own desktop:
+# the bot's display :99 has no notification daemon. Remove to log only.
+notify:
+  display: ":1"
+  bus: "unix:path=/run/user/1000/bus"
+
+# Songs asked for by name that the melody table does not have: an AI cover of
+# the chorus is made in the background and sent as a voice message.
+covers:
+  enabled: true
+  review_first: false           # hold a brand-new song until the operator listened
+  max_pending: 2
+  deliver_within_seconds: 7200
+
+audio:
+  voice: zh-CN-XiaoxiaoNeural   # edge-tts voice for speech
+  voice_rate: "+8%"
+  max_seconds: 45
+  out_dir: out                  # relative to the bot home, or absolute
+
+# Read-only fetching of pages a person explicitly asks the bot to read.
+links:
+  timeout_seconds: 10
+  max_bytes: 2000000
+  max_chars: 6000
+  max_redirects: 3
+  total_seconds: 20
+
+# In-group memory: per account, per room, only what people asked to remember.
+notes:
+  dir: notes
+  max_chars: 280
+  per_person: 5
+  max_note_chars: 40
+  transcript_messages: 300
+
+# Video watching (bilibili links @-ed at the bot).
+watch:
+  enabled: true
+  cap_minutes: 60
